@@ -24,7 +24,7 @@ on-chain history isn't itself a red flag the way missing test coverage is.
 
 from __future__ import annotations
 
-from app.models.scan import Finding, OnChainActivity, Severity
+from app.models.scan import Finding, FindingType, OnChainActivity, Severity
 
 DEFAULT_SEVERITY_PENALTY = {
     Severity.LOW: 2,
@@ -58,7 +58,10 @@ def compute_health_score(
     score = 100.0
 
     for finding in findings:
-        score -= weights.get(finding.severity, 5)
+        if finding.type == FindingType.WASM_SIZE_EXCEEDED:
+            score -= 12 if finding.severity == Severity.HIGH else 5
+        else:
+            score -= weights.get(finding.severity, 5)
 
     if test_coverage_pct is None:
         score -= NO_COVERAGE_DATA_PENALTY

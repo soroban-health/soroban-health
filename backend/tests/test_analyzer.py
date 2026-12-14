@@ -427,3 +427,31 @@ def test_prerelease_identifiers_order_numerically_below_alphanumeric():
     assert _satisfies("22.0.0-rc.10", "^22.0.0-rc.9") is True
     assert _satisfies("22.0.0-rc.9", "^22.0.0-rc.10") is False
     assert _satisfies("22.0.0-2", "^22.0.0-rc") is False
+
+
+def test_check_wasm_size_under_threshold():
+    from app.services.analyzer import check_wasm_size
+
+    assert check_wasm_size(None) == []
+    assert check_wasm_size(40 * 1024) == []
+    assert check_wasm_size(50 * 1024) == []
+
+
+def test_check_wasm_size_medium():
+    from app.models.scan import FindingType, Severity
+    from app.services.analyzer import check_wasm_size
+
+    findings = check_wasm_size(75 * 1024)
+    assert len(findings) == 1
+    assert findings[0].type == FindingType.WASM_SIZE_EXCEEDED
+    assert findings[0].severity == Severity.MEDIUM
+
+
+def test_check_wasm_size_high():
+    from app.models.scan import FindingType, Severity
+    from app.services.analyzer import check_wasm_size
+
+    findings = check_wasm_size(120 * 1024)
+    assert len(findings) == 1
+    assert findings[0].type == FindingType.WASM_SIZE_EXCEEDED
+    assert findings[0].severity == Severity.HIGH
