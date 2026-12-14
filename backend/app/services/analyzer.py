@@ -577,3 +577,30 @@ def scan_source_tree(root: Path) -> list[Finding]:
     findings.extend(check_dependency_version_drift(all_files))
 
     return findings
+
+
+def check_wasm_size(
+    wasm_size_bytes: int | None,
+    threshold_bytes: int = 50 * 1024,
+) -> list[Finding]:
+    """Check compiled WASM binary size against configurable thresholds."""
+    if wasm_size_bytes is None or wasm_size_bytes <= threshold_bytes:
+        return []
+
+    high_threshold = 100 * 1024
+    severity = Severity.HIGH if wasm_size_bytes > high_threshold else Severity.MEDIUM
+    size_kb = wasm_size_bytes / 1024
+    threshold_kb = threshold_bytes / 1024
+
+    return [
+        Finding(
+            type=FindingType.WASM_SIZE_EXCEEDED,
+            severity=severity,
+            file="Cargo.toml",
+            line=1,
+            message=(
+                f"Compiled WASM binary size ({size_kb:.1f} KB) exceeds "
+                f"{threshold_kb:.0f} KB threshold."
+            ),
+        )
+    ]

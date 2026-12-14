@@ -52,6 +52,7 @@ class ScanSourceRequest(BaseModel):
         ),
     )
     test_coverage_pct: float | None = Field(default=None, ge=0, le=100)
+    wasm_size_bytes: int | None = Field(default=None, ge=0)
     coverage_output: str | None = Field(
         default=None,
         description=(
